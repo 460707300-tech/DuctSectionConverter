@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>风管等截面快速计算</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: #fff;
+            padding: 20px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        .header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        .input-section {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        .quick-input {
+            margin-bottom: 15px;
+        }
+        .quick-input label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        .quick-input input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        .quick-input input:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+        .type-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .type-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 20px;
+            border: 2px solid #4facfe;
+            background: #fff;
+            color: #4facfe;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .type-btn.active {
+            background: #4facfe;
+            color: #fff;
+        }
+        .type-btn:hover {
+            background: #4facfe;
+            color: #fff;
+        }
+        .size-inputs {
+            display: none;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .size-inputs.show {
+            display: flex;
+            flex-wrap: wrap;
+        }
+        .size-inputs .input-group {
+            flex: 1;
+            min-width: 100px;
+        }
+        .size-inputs label {
+            display: block;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        .size-inputs input, .size-inputs select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .size-inputs input:focus, .size-inputs select:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+        .split-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .split-control label {
+            font-weight: 600;
+            color: #333;
+        }
+        .split-control input {
+            width: 80px;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            text-align: center;
+        }
+        .split-control input:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+        .mode-selector {
+            display: none;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .mode-selector.show {
+            display: flex;
+        }
+        .mode-btn {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid #764ba2;
+            background: #fff;
+            color: #764ba2;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .mode-btn.active {
+            background: #764ba2;
+            color: #fff;
+        }
+        .mode-btn:hover {
+            background: #764ba2;
+            color: #fff;
+        }
+        .result-section {
+            padding: 20px;
+        }
+        .result-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .result-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .result-title .icon {
+            width: 24px;
+            height: 24px;
+            background: #4facfe;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 12px;
+        }
+        .split-results {
+            display: grid;
+            gap: 10px;
+        }
+        .split-item {
+            background: #fff;
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-wrap: wrap;
+        }
+        .split-item:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .split-item .size {
+            font-weight: 600;
+            color: #333;
+        }
+        .split-item .area {
+            font-size: 0.85rem;
+            color: #666;
+        }
+        .split-item .count {
+            background: #4facfe;
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .split-item.original {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            border: 2px solid #f39c12;
+        }
+        .split-item.original .tag {
+            background: #f39c12;
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .edit-panel {
+            display: none;
+            width: 100%;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #ddd;
+        }
+        .edit-panel.show {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+        }
+        .edit-panel input {
+            width: 80px;
+            padding: 6px 8px;
+            border: 2px solid #4facfe;
+            border-radius: 6px;
+            font-size: 14px;
+            text-align: center;
+        }
+        .edit-panel input:focus {
+            outline: none;
+            border-color: #764ba2;
+        }
+        .edit-panel .separator {
+            font-size: 16px;
+            font-weight: bold;
+            color: #666;
+        }
+        .edit-panel .result-text {
+            font-size: 0.85rem;
+            color: #666;
+            min-width: 120px;
+        }
+        .edit-panel .result-text .highlight {
+            color: #4facfe;
+            font-weight: 600;
+        }
+        .comparison {
+            margin-top: 15px;
+            padding: 15px;
+            background: #fff;
+            border-radius: 10px;
+            border-left: 4px solid #4facfe;
+        }
+        .comparison-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+        .comparison-row:last-child {
+            margin-bottom: 0;
+        }
+        .comparison-row .label {
+            color: #666;
+        }
+        .comparison-row .value {
+            font-weight: 600;
+            color: #333;
+        }
+        .comparison-row .value.positive {
+            color: #27ae60;
+        }
+        .comparison-row .value.negative {
+            color: #e74c3c;
+        }
+        .help-section {
+            padding: 20px;
+            background: #f8f9fa;
+            border-top: 1px solid #eee;
+        }
+        .help-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+            font-size: 1rem;
+        }
+        .help-content {
+            font-size: 0.85rem;
+            color: #666;
+            line-height: 1.8;
+        }
+        .help-content h4 {
+            color: #333;
+            margin: 12px 0 6px;
+            font-size: 0.9rem;
+        }
+        .help-content ul {
+            padding-left: 20px;
+        }
+        .help-content li {
+            margin-bottom: 4px;
+        }
+        .help-content code {
+            background: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            color: #d63384;
+        }
+        .error-msg {
+            color: #e74c3c;
+            font-size: 0.85rem;
+            margin-top: 10px;
+            padding: 10px;
+            background: #fdf2f2;
+            border-radius: 8px;
+            display: none;
+        }
+        .error-msg.show {
+            display: block;
+        }
+        .settings-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 44px;
+            height: 44px;
+            background: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+            z-index: 100;
+        }
+        .settings-btn:hover {
+            transform: rotate(90deg);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.show {
+            display: flex;
+        }
+        .modal-content {
+            background: #fff;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow: auto;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid #eee;
+        }
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            color: #333;
+        }
+        .modal-close {
+            font-size: 24px;
+            color: #999;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .modal-close:hover {
+            color: #333;
+        }
+        .modal-body {
+            padding: 20px;
+        }
+        .setting-group {
+            margin-bottom: 16px;
+        }
+        .setting-group label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .setting-group textarea {
+            width: 100%;
+            height: 80px;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            resize: vertical;
+            font-family: inherit;
+        }
+        .setting-group textarea:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+        .setting-note {
+            font-size: 0.85rem;
+            color: #999;
+            margin-top: 8px;
+        }
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            padding: 16px 20px;
+            border-top: 1px solid #eee;
+        }
+        .modal-footer button {
+            flex: 1;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: #4facfe;
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background: #3d9ae8;
+        }
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #666;
+        }
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        @media (max-width: 600px) {
+            body {
+                padding: 5px;
+            }
+            .header h1 {
+                font-size: 1.2rem;
+            }
+            .input-section, .result-section, .help-section {
+                padding: 15px;
+            }
+            .type-btn {
+                min-width: 100px;
+                padding: 10px 15px;
+                font-size: 13px;
+            }
+            .split-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            .split-item .count, .split-item .tag {
+                align-self: flex-end;
+            }
+            .edit-panel input {
+                width: 70px;
+            }
+            .settings-btn {
+                top: 10px;
+                right: 10px;
+                width: 36px;
+                height: 36px;
+                font-size: 16px;
+            }
+            .modal-content {
+                width: 95%;
+                margin: 10px;
+            }
+            .modal-body {
+                padding: 15px;
+            }
+            .setting-group textarea {
+                height: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>风管等截面快速计算</h1>
+            <p>支持圆形/矩形风管等截面转换与拆分</p>
+        </div>
+        
+        <div class="input-section">
+            <div class="quick-input">
+                <label>快捷输入</label>
+                <input type="text" id="quickInput" placeholder="如: 500(圆形) 或 1250*630(矩形)" autocomplete="off">
+            </div>
+            
+            <div class="type-selector">
+                <button class="type-btn" data-type="circle" id="circleBtn">圆形风管</button>
+                <button class="type-btn" data-type="rect" id="rectBtn">矩形风管</button>
+            </div>
+            
+            <div class="size-inputs" id="circleInputs">
+                <div class="input-group">
+                    <label>直径 (mm)</label>
+                    <input type="number" id="diameter" placeholder="输入直径">
+                </div>
+            </div>
+            
+            <div class="size-inputs" id="rectInputs">
+                <div class="input-group">
+                    <label>宽度 (mm)</label>
+                    <input type="number" id="rectWidth" placeholder="输入宽度">
+                </div>
+                <div class="input-group">
+                    <label>高度 (mm)</label>
+                    <input type="number" id="rectHeight" placeholder="输入高度">
+                </div>
+            </div>
+            
+            <div class="mode-selector" id="modeSelector">
+                <button class="mode-btn active" data-mode="convert" id="convertBtn">等截面转换</button>
+                <button class="mode-btn" data-mode="split" id="splitModeBtn">等截面拆分</button>
+            </div>
+            
+            <div class="split-control">
+                <label>拆分数量:</label>
+                <input type="number" id="splitCount" value="2" min="2" max="20">
+            </div>
+            
+            <div class="error-msg" id="errorMsg"></div>
+        </div>
+        
+        <div class="settings-btn" onclick="openSettingsModal()" title="设置常用尺寸">⚙️</div>
+        
+        <div class="modal-overlay" id="settingsModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>设置常用尺寸</h3>
+                    <span class="modal-close" onclick="closeSettingsModal()">×</span>
+                </div>
+                <div class="modal-body">
+                    <div class="setting-group">
+                        <label>圆形风管直径 (mm)</label>
+                        <textarea id="circleSizesInput" placeholder="用逗号或空格分隔"></textarea>
+                    </div>
+                    <div class="setting-group">
+                        <label>矩形风管尺寸 (mm)</label>
+                        <textarea id="rectSizesInput" placeholder="用逗号或空格分隔"></textarea>
+                    </div>
+                    <div class="setting-note">提示：多个尺寸用逗号、空格或换行分隔，保存后自动排序并去重</div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="resetToDefault()">恢复默认</button>
+                    <button class="btn-primary" onclick="handleSaveSettings()">保存设置</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="result-section" id="resultSection">
+            <div class="result-card" id="convertResult" style="display:none;">
+                <div class="result-title">
+                    <span class="icon">1</span>
+                    等截面转换结果
+                </div>
+                <div class="split-results" id="convertResults"></div>
+                <div class="comparison" id="convertComparison"></div>
+            </div>
+            
+            <div class="result-card" id="splitResult" style="display:none;">
+                <div class="result-title">
+                    <span class="icon">1</span>
+                    等截面拆分结果
+                </div>
+                <div class="split-results" id="splitResults"></div>
+                <div class="comparison" id="splitComparison"></div>
+            </div>
+        </div>
+        
+        <div class="help-section">
+            <div class="help-title">使用说明</div>
+            <div class="help-content">
+                <h4>快捷输入格式</h4>
+                <ul>
+                    <li>圆形风管: 直接输入直径，如 <code>500</code> 表示直径500mm的圆形风管</li>
+                    <li>矩形风管: 输入宽*高，如 <code>1250*630</code> 或 <code>1250x630</code> 表示1250×630mm的矩形风管</li>
+                    <li>系统会自动识别输入的是圆形还是矩形风管</li>
+                </ul>
+                
+                <h4>功能说明</h4>
+                <ul>
+                    <li><strong>圆形风管</strong>: 仅支持等截面拆分，将一个大圆管拆分成多个小圆管</li>
+                    <li><strong>矩形风管</strong>: 支持等截面转换和等截面拆分两种模式</li>
+                    <li><strong>等截面转换</strong>: 保持截面积不变，转换为其他规格的矩形风管</li>
+                    <li><strong>等截面拆分</strong>: 将一个大矩形风管拆分成多个小矩形风管</li>
+                </ul>
+                
+                <h4>尺寸规则</h4>
+                <ul>
+                    <li>默认使用国标常用尺寸，非标尺寸会自动就近匹配</li>
+                    <li>矩形风管容差25mm，边界条件往大取值</li>
+                    <li>拆分后的总面积不小于原截面积</li>
+                </ul>
+                
+                <h4>二次编辑</h4>
+                <ul>
+                    <li>点击任意计算结果可展开编辑面板</li>
+                    <li>修改其中一个尺寸，另一个会根据等截面原则自动计算</li>
+                    <li>方便对结果进行微调</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DEFAULT_CIRCLE_DIAMETERS = [100, 120, 140, 160, 180, 200, 220, 250, 280, 320, 360, 400, 450, 500, 560, 630, 700, 800, 900, 1000, 1120, 1250, 1400, 1600, 1800, 2000];
+        const DEFAULT_RECT_SIZES = [120, 160, 200, 250, 320, 400, 500, 630, 800, 1000, 1200, 1250, 1600, 2000, 2250, 2500];
+        const TOLERANCE = 25;
+
+        let CIRCLE_DIAMETERS = [];
+        let RECT_SIZES = [];
+        let currentType = null;
+        let currentMode = 'convert';
+        let currentDiameter = null;
+        let currentWidth = null;
+        let currentHeight = null;
+
+        function loadCustomSizes() {
+            const savedCircle = localStorage.getItem('circleDiameters');
+            const savedRect = localStorage.getItem('rectSizes');
+            
+            CIRCLE_DIAMETERS = savedCircle ? JSON.parse(savedCircle) : [...DEFAULT_CIRCLE_DIAMETERS];
+            RECT_SIZES = savedRect ? JSON.parse(savedRect) : [...DEFAULT_RECT_SIZES];
+            
+            CIRCLE_DIAMETERS.sort((a, b) => a - b);
+            RECT_SIZES.sort((a, b) => a - b);
+        }
+
+        function saveCustomSizes() {
+            localStorage.setItem('circleDiameters', JSON.stringify(CIRCLE_DIAMETERS));
+            localStorage.setItem('rectSizes', JSON.stringify(RECT_SIZES));
+        }
+
+        function resetToDefault() {
+            CIRCLE_DIAMETERS = [...DEFAULT_CIRCLE_DIAMETERS];
+            RECT_SIZES = [...DEFAULT_RECT_SIZES];
+            saveCustomSizes();
+            updateSettingsDisplay();
+            calculate();
+        }
+
+        function init() {
+            loadCustomSizes();
+            bindEvents();
+            updateSettingsDisplay();
+        }
+
+        function updateSettingsDisplay() {
+            document.getElementById('circleSizesInput').value = CIRCLE_DIAMETERS.join(', ');
+            document.getElementById('rectSizesInput').value = RECT_SIZES.join(', ');
+        }
+
+        function handleSaveSettings() {
+            const circleInput = document.getElementById('circleSizesInput').value;
+            const rectInput = document.getElementById('rectSizesInput').value;
+            
+            const circleSizes = circleInput.split(/[,，\s\n]+/).map(s => parseInt(s.trim())).filter(n => !isNaN(n) && n > 0);
+            const rectSizes = rectInput.split(/[,，\s\n]+/).map(s => parseInt(s.trim())).filter(n => !isNaN(n) && n > 0);
+            
+            if (circleSizes.length === 0 || rectSizes.length === 0) {
+                alert('请输入有效的尺寸数据');
+                return;
+            }
+            
+            CIRCLE_DIAMETERS = [...new Set(circleSizes)].sort((a, b) => a - b);
+            RECT_SIZES = [...new Set(rectSizes)].sort((a, b) => a - b);
+            
+            saveCustomSizes();
+            closeSettingsModal();
+            calculate();
+        }
+
+        function bindEvents() {
+            document.getElementById('quickInput').addEventListener('input', handleQuickInput);
+            
+            document.getElementById('circleBtn').addEventListener('click', () => selectType('circle'));
+            document.getElementById('rectBtn').addEventListener('click', () => selectType('rect'));
+            
+            document.getElementById('diameter').addEventListener('input', handleDiameterChange);
+            document.getElementById('rectWidth').addEventListener('input', handleRectSizeChange);
+            document.getElementById('rectHeight').addEventListener('input', handleRectSizeChange);
+            
+            document.getElementById('convertBtn').addEventListener('click', () => selectMode('convert'));
+            document.getElementById('splitModeBtn').addEventListener('click', () => selectMode('split'));
+            
+            document.getElementById('splitCount').addEventListener('input', calculate);
+        }
+
+        function handleQuickInput(e) {
+            const input = e.target.value.trim().toUpperCase();
+            if (!input) return;
+            
+            const rectMatch = input.match(/^(\d+)[*X](\d+)$/);
+            const circleMatch = input.match(/^(\d+)$/);
+            
+            if (rectMatch) {
+                const width = parseInt(rectMatch[1]);
+                const height = parseInt(rectMatch[2]);
+                selectType('rect');
+                document.getElementById('rectWidth').value = width;
+                document.getElementById('rectHeight').value = height;
+                currentWidth = width;
+                currentHeight = height;
+                calculate();
+            } else if (circleMatch) {
+                const diameter = parseInt(circleMatch[1]);
+                selectType('circle');
+                document.getElementById('diameter').value = diameter;
+                currentDiameter = diameter;
+                calculate();
+            }
+        }
+
+        function findClosestDiameter(diameter) {
+            let closest = CIRCLE_DIAMETERS[0];
+            let minDiff = Math.abs(diameter - closest);
+            
+            for (const d of CIRCLE_DIAMETERS) {
+                const diff = Math.abs(diameter - d);
+                if (diff < minDiff) {
+                    minDiff = diff;
+                    closest = d;
+                }
+            }
+            return closest;
+        }
+
+        function findClosestRectSize(size) {
+            let closest = RECT_SIZES[0];
+            let minDiff = Math.abs(size - closest);
+            
+            for (const s of RECT_SIZES) {
+                const diff = Math.abs(size - s);
+                if (diff < minDiff) {
+                    minDiff = diff;
+                    closest = s;
+                }
+            }
+            return closest;
+        }
+
+        function selectType(type) {
+            currentType = type;
+            
+            document.querySelectorAll('.type-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.type === type);
+            });
+            
+            document.getElementById('circleInputs').classList.toggle('show', type === 'circle');
+            document.getElementById('rectInputs').classList.toggle('show', type === 'rect');
+            document.getElementById('modeSelector').classList.toggle('show', type === 'rect');
+            
+            if (type === 'circle') {
+                currentMode = 'split';
+                handleDiameterChange();
+            } else {
+                currentMode = 'convert';
+                handleRectSizeChange();
+            }
+        }
+
+        function selectMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.mode === mode);
+            });
+            calculate();
+        }
+
+        function handleDiameterChange() {
+            const value = document.getElementById('diameter').value;
+            currentDiameter = value ? parseInt(value) : null;
+            calculate();
+        }
+
+        function handleRectSizeChange() {
+            const widthValue = document.getElementById('rectWidth').value;
+            const heightValue = document.getElementById('rectHeight').value;
+            currentWidth = widthValue ? parseInt(widthValue) : null;
+            currentHeight = heightValue ? parseInt(heightValue) : null;
+            calculate();
+        }
+
+        function calculate() {
+            hideError();
+            
+            if (currentType === 'circle' && currentDiameter) {
+                calculateCircle();
+            } else if (currentType === 'rect' && currentWidth && currentHeight) {
+                if (currentMode === 'convert') {
+                    calculateRectConvert();
+                } else {
+                    calculateRectSplit();
+                }
+            } else {
+                clearResults();
+            }
+        }
+
+        function calculateCircle() {
+            const originalArea = Math.PI * Math.pow(currentDiameter / 2, 2);
+            const splitCount = parseInt(document.getElementById('splitCount').value) || 2;
+            
+            const results = findCircleSplit(currentDiameter, splitCount);
+            
+            if (!results) {
+                showError('无法找到合适的拆分方案，请尝试其他数量');
+                document.getElementById('splitResult').style.display = 'none';
+                return;
+            }
+            
+            displaySplitResults(results, originalArea, currentDiameter);
+        }
+
+        function findCircleSplit(originalDiameter, count) {
+            const originalArea = Math.PI * Math.pow(originalDiameter / 2, 2);
+            const targetArea = originalArea / count;
+            
+            const validDiameters = CIRCLE_DIAMETERS.filter(d => d < originalDiameter);
+            if (validDiameters.length === 0) return null;
+            
+            let bestResult = null;
+            let bestDiff = Infinity;
+            
+            for (let i = 0; i < validDiameters.length; i++) {
+                for (let j = i; j < validDiameters.length; j++) {
+                    const d1 = validDiameters[i];
+                    const d2 = validDiameters[j];
+                    
+                    for (let n1 = 1; n1 <= count; n1++) {
+                        const n2 = count - n1;
+                        if (n2 < 0) continue;
+                        
+                        const area1 = Math.PI * Math.pow(d1 / 2, 2) * n1;
+                        const area2 = n2 > 0 ? Math.PI * Math.pow(d2 / 2, 2) * n2 : 0;
+                        const totalArea = area1 + area2;
+                        
+                        if (totalArea >= originalArea * 0.98) {
+                            const diff = totalArea - originalArea;
+                            if (diff < bestDiff) {
+                                bestDiff = diff;
+                                bestResult = [];
+                                if (n1 > 0) bestResult.push({ size: d1, count: n1, area: Math.PI * Math.pow(d1 / 2, 2) });
+                                if (n2 > 0 && d2 !== d1) bestResult.push({ size: d2, count: n2, area: Math.PI * Math.pow(d2 / 2, 2) });
+                                else if (n2 > 0 && d2 === d1) {
+                                    bestResult[0].count += n2;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            
+            if (!bestResult) {
+                const smallestDiameter = validDiameters[validDiameters.length - 1];
+                const smallestArea = Math.PI * Math.pow(smallestDiameter / 2, 2);
+                const neededCount = Math.ceil(originalArea / smallestArea);
+                
+                if (neededCount <= count * 2) {
+                    bestResult = [{ size: smallestDiameter, count: count, area: smallestArea }];
+                }
+            }
+            
+            return bestResult;
+        }
+
+        function calculateRectConvert() {
+            const originalArea = currentWidth * currentHeight;
+            
+            const results = findRectConvert(currentWidth, currentHeight);
+            
+            if (results.length === 0) {
+                showError('无法找到合适的转换方案');
+                document.getElementById('convertResult').style.display = 'none';
+                return;
+            }
+            
+            displayConvertResults(results, originalArea, currentWidth, currentHeight);
+        }
+
+        function findRectConvert(originalWidth, originalHeight) {
+            const originalArea = originalWidth * originalHeight;
+            const results = [];
+            
+            for (const w of RECT_SIZES) {
+                for (const h of RECT_SIZES) {
+                    if (w === originalWidth && h === originalHeight) continue;
+                    
+                    const ratio = w / h > h / w ? w / h : h / w;
+                    if (ratio > 7) continue;
+                    
+                    const area = w * h;
+                    const diff = area - originalArea;
+                    const diffPercent = Math.abs(diff / originalArea) * 100;
+                    
+                    if (diffPercent <= 10) {
+                        results.push({
+                            width: w,
+                            height: h,
+                            area: area,
+                            diff: diff
+                        });
+                    }
+                }
+            }
+            
+            results.sort((a, b) => {
+                if (a.width !== b.width) {
+                    return b.width - a.width;
+                }
+                return b.height - a.height;
+            });
+            
+            return results;
+        }
+
+        function matchRectSize(idealSize) {
+            for (let i = 0; i < RECT_SIZES.length - 1; i++) {
+                const current = RECT_SIZES[i];
+                const next = RECT_SIZES[i + 1];
+                
+                if (idealSize <= current) {
+                    return current;
+                }
+                
+                if (idealSize > current && idealSize <= next) {
+                    const diffToCurrent = idealSize - current;
+                    const diffToNext = next - idealSize;
+                    
+                    if (diffToCurrent <= TOLERANCE && diffToNext <= TOLERANCE) {
+                        return idealSize > (current + next) / 2 ? next : current;
+                    } else if (diffToCurrent <= TOLERANCE) {
+                        return current;
+                    } else if (diffToNext <= TOLERANCE) {
+                        return next;
+                    }
+                    
+                    if (idealSize - current <= next - idealSize) {
+                        if (idealSize - current <= TOLERANCE) return current;
+                    } else {
+                        if (next - idealSize <= TOLERANCE) return next;
+                    }
+                    
+                    return next;
+                }
+            }
+            
+            return RECT_SIZES[RECT_SIZES.length - 1];
+        }
+
+        function calculateRectSplit() {
+            const originalArea = currentWidth * currentHeight;
+            const splitCount = parseInt(document.getElementById('splitCount').value) || 2;
+            
+            const results = findRectSplit(currentWidth, currentHeight, splitCount);
+            
+            if (!results) {
+                showError('无法找到合适的拆分方案，请尝试其他数量');
+                document.getElementById('splitResult').style.display = 'none';
+                return;
+            }
+            
+            displaySplitResults(results, originalArea, null, currentWidth, currentHeight);
+        }
+
+        function findRectSplit(originalWidth, originalHeight, count) {
+            const originalArea = originalWidth * originalHeight;
+            const targetArea = originalArea / count;
+            
+            const validWidths = RECT_SIZES.filter(w => w <= originalWidth);
+            const validHeights = RECT_SIZES.filter(h => h <= originalHeight);
+            
+            if (validWidths.length === 0 || validHeights.length === 0) return null;
+            
+            let bestResult = null;
+            let bestDiff = Infinity;
+            
+            for (const w of validWidths) {
+                const idealH = targetArea / w;
+                const matchedH = matchRectSize(idealH);
+                
+                if (matchedH && validHeights.includes(matchedH)) {
+                    const area = w * matchedH;
+                    const totalArea = area * count;
+                    const diff = totalArea - originalArea;
+                    
+                    if (totalArea >= originalArea * 0.98 && diff < bestDiff) {
+                        bestDiff = diff;
+                        bestResult = [{ width: w, height: matchedH, count: count, area: area }];
+                    }
+                }
+            }
+            
+            if (!bestResult) {
+                const smallestW = validWidths[0];
+                const smallestH = validHeights[0];
+                const smallestArea = smallestW * smallestH;
+                
+                bestResult = [{ width: smallestW, height: smallestH, count: count, area: smallestArea }];
+            }
+            
+            return bestResult;
+        }
+
+        function displaySplitResults(results, originalArea, originalDiameter, originalWidth, originalHeight) {
+            document.getElementById('convertResult').style.display = 'none';
+            document.getElementById('splitResult').style.display = 'block';
+            
+            const container = document.getElementById('splitResults');
+            let totalArea = 0;
+            
+            let allItems = [];
+            
+            results.forEach(item => {
+                totalArea += item.area * item.count;
+                const sizeText = item.width ? `${item.width} × ${item.height}` : `φ${item.size}`;
+                const sortKey = item.width ? Math.max(item.width, item.height) : item.size;
+                allItems.push({
+                    html: `
+                        <div class="split-item" onclick="toggleEditPanel(this, ${originalArea}, ${item.width || 'null'}, ${item.height || 'null'}, ${item.size || 'null'})">
+                            <div>
+                                <div class="size">${sizeText}</div>
+                                <div class="area">单管面积: ${formatArea(item.area)}</div>
+                            </div>
+                            <span class="count">×${item.count}</span>
+                            <div class="edit-panel" data-original-area="${originalArea}">
+                                <input type="number" class="edit-width" value="${item.width || ''}" placeholder="宽">
+                                <span class="separator">×</span>
+                                <input type="number" class="edit-height" value="${item.height || ''}" placeholder="高">
+                                <span class="result-text">→ <span class="highlight">-</span></span>
+                            </div>
+                        </div>
+                    `,
+                    sortKey: sortKey
+                });
+            });
+            
+            if (originalDiameter) {
+                allItems.push({
+                    html: `
+                        <div class="split-item original" onclick="toggleEditPanel(this, ${originalArea}, null, null, ${originalDiameter})">
+                            <div>
+                                <div class="size">φ${originalDiameter}</div>
+                                <div class="area">截面积: ${formatArea(originalArea)}</div>
+                            </div>
+                            <span class="tag">原规格</span>
+                            <div class="edit-panel" data-original-area="${originalArea}">
+                                <input type="number" class="edit-diameter" value="${originalDiameter}" placeholder="直径">
+                                <span class="separator">mm</span>
+                                <span class="result-text">→ <span class="highlight">${formatArea(originalArea)}</span></span>
+                            </div>
+                        </div>
+                    `,
+                    sortKey: originalDiameter
+                });
+            } else if (originalWidth && originalHeight) {
+                const originalRatio = originalWidth / originalHeight > originalHeight / originalWidth 
+                    ? originalWidth / originalHeight : originalHeight / originalWidth;
+                const originalSortKey = Math.max(originalWidth, originalHeight);
+                
+                allItems.push({
+                    html: `
+                        <div class="split-item original" onclick="toggleEditPanel(this, ${originalArea}, ${originalWidth}, ${originalHeight}, null)">
+                            <div>
+                                <div class="size">${originalWidth} × ${originalHeight}</div>
+                                <div class="area">截面积: ${formatArea(originalArea)}${originalRatio > 7 ? ' (宽高比超限)' : ''}</div>
+                            </div>
+                            <span class="tag">原规格</span>
+                            <div class="edit-panel" data-original-area="${originalArea}">
+                                <input type="number" class="edit-width" value="${originalWidth}" placeholder="宽">
+                                <span class="separator">×</span>
+                                <input type="number" class="edit-height" value="${originalHeight}" placeholder="高">
+                                <span class="result-text">→ <span class="highlight">-</span></span>
+                            </div>
+                        </div>
+                    `,
+                    sortKey: originalSortKey
+                });
+            }
+            
+            allItems.sort((a, b) => b.sortKey - a.sortKey);
+            
+            container.innerHTML = allItems.map(item => item.html).join('');
+            
+            const diff = totalArea - originalArea;
+            const diffPercent = ((diff / originalArea) * 100).toFixed(2);
+            
+            document.getElementById('splitComparison').innerHTML = `
+                <div class="comparison-row">
+                    <span class="label">原截面积</span>
+                    <span class="value">${formatArea(originalArea)}</span>
+                </div>
+                <div class="comparison-row">
+                    <span class="label">拆分后总面积</span>
+                    <span class="value">${formatArea(totalArea)}</span>
+                </div>
+                <div class="comparison-row">
+                    <span class="label">面积差值</span>
+                    <span class="value ${diff >= 0 ? 'positive' : 'negative'}">${diff >= 0 ? '+' : ''}${formatArea(diff)} (${diff >= 0 ? '+' : ''}${diffPercent}%)</span>
+                </div>
+            `;
+        }
+
+        function displayConvertResults(results, originalArea, originalWidth, originalHeight) {
+            document.getElementById('splitResult').style.display = 'none';
+            document.getElementById('convertResult').style.display = 'block';
+            
+            const container = document.getElementById('convertResults');
+            
+            let allItems = [];
+            
+            results.forEach(item => {
+                const diffPercent = ((item.diff / originalArea) * 100).toFixed(2);
+                allItems.push({
+                    html: `
+                        <div class="split-item" onclick="toggleEditPanel(this, ${originalArea}, ${item.width}, ${item.height}, null)">
+                            <div>
+                                <div class="size">${item.width} × ${item.height}</div>
+                                <div class="area">面积: ${formatArea(item.area)}</div>
+                            </div>
+                            <span class="count" style="background: ${item.diff >= 0 ? '#27ae60' : '#e74c3c'}">${item.diff >= 0 ? '+' : ''}${diffPercent}%</span>
+                            <div class="edit-panel" data-original-area="${originalArea}">
+                                <input type="number" class="edit-width" value="${item.width}" placeholder="宽">
+                                <span class="separator">×</span>
+                                <input type="number" class="edit-height" value="${item.height}" placeholder="高">
+                                <span class="result-text">→ <span class="highlight">-</span></span>
+                            </div>
+                        </div>
+                    `,
+                    width: item.width,
+                    height: item.height
+                });
+            });
+            
+            const originalRatio = originalWidth / originalHeight > originalHeight / originalWidth 
+                ? originalWidth / originalHeight : originalHeight / originalWidth;
+            
+            allItems.push({
+                html: `
+                    <div class="split-item original" onclick="toggleEditPanel(this, ${originalArea}, ${originalWidth}, ${originalHeight}, null)">
+                        <div>
+                            <div class="size">${originalWidth} × ${originalHeight}</div>
+                            <div class="area">截面积: ${formatArea(originalArea)}${originalRatio > 7 ? ' (宽高比超限)' : ''}</div>
+                        </div>
+                        <span class="tag">原规格</span>
+                        <div class="edit-panel" data-original-area="${originalArea}">
+                            <input type="number" class="edit-width" value="${originalWidth}" placeholder="宽">
+                            <span class="separator">×</span>
+                            <input type="number" class="edit-height" value="${originalHeight}" placeholder="高">
+                            <span class="result-text">→ <span class="highlight">-</span></span>
+                        </div>
+                    </div>
+                `,
+                width: originalWidth,
+                height: originalHeight
+            });
+            
+            allItems.sort((a, b) => {
+                if (a.width !== b.width) {
+                    return b.width - a.width;
+                }
+                return b.height - a.height;
+            });
+            
+            container.innerHTML = allItems.map(item => item.html).join('');
+            
+            if (results.length > 0) {
+                const bestResult = results[0];
+                const diffPercent = ((bestResult.diff / originalArea) * 100).toFixed(2);
+                
+                document.getElementById('convertComparison').innerHTML = `
+                    <div class="comparison-row">
+                        <span class="label">原规格</span>
+                        <span class="value">${originalWidth} × ${originalHeight}</span>
+                    </div>
+                    <div class="comparison-row">
+                        <span class="label">推荐转换</span>
+                        <span class="value">${bestResult.width} × ${bestResult.height}</span>
+                    </div>
+                    <div class="comparison-row">
+                        <span class="label">面积变化</span>
+                        <span class="value ${bestResult.diff >= 0 ? 'positive' : 'negative'}">${bestResult.diff >= 0 ? '+' : ''}${formatArea(bestResult.diff)} (${bestResult.diff >= 0 ? '+' : ''}${diffPercent}%)</span>
+                    </div>
+                `;
+            } else {
+                document.getElementById('convertComparison').innerHTML = `
+                    <div class="comparison-row">
+                        <span class="label">原规格</span>
+                        <span class="value">${originalWidth} × ${originalHeight}</span>
+                    </div>
+                    <div class="comparison-row">
+                        <span class="label">提示</span>
+                        <span class="value">无符合条件的转换结果</span>
+                    </div>
+                `;
+            }
+        }
+
+        function clearResults() {
+            document.getElementById('convertResult').style.display = 'none';
+            document.getElementById('splitResult').style.display = 'none';
+        }
+
+        function formatArea(area) {
+            if (area >= 10000) {
+                return (area / 10000).toFixed(4) + ' m²';
+            }
+            return area.toFixed(0) + ' mm²';
+        }
+
+        function showError(msg) {
+            const errorEl = document.getElementById('errorMsg');
+            errorEl.textContent = msg;
+            errorEl.classList.add('show');
+        }
+
+        function hideError() {
+            document.getElementById('errorMsg').classList.remove('show');
+        }
+
+        function toggleEditPanel(element, originalArea, width, height, diameter) {
+            const panel = element.querySelector('.edit-panel');
+            
+            document.querySelectorAll('.edit-panel.show').forEach(p => {
+                if (p !== panel) p.classList.remove('show');
+            });
+            
+            panel.classList.toggle('show');
+            
+            if (panel.classList.contains('show')) {
+                const widthInput = panel.querySelector('.edit-width');
+                const heightInput = panel.querySelector('.edit-height');
+                const diameterInput = panel.querySelector('.edit-diameter');
+                
+                if (widthInput && heightInput) {
+                    widthInput.addEventListener('input', () => handleRectEdit(widthInput, heightInput, originalArea));
+                    heightInput.addEventListener('input', () => handleRectEdit(heightInput, widthInput, originalArea));
+                    widthInput.addEventListener('click', (e) => e.stopPropagation());
+                    heightInput.addEventListener('click', (e) => e.stopPropagation());
+                } else if (diameterInput) {
+                    diameterInput.addEventListener('input', () => handleCircleEdit(diameterInput, panel));
+                    diameterInput.addEventListener('click', (e) => e.stopPropagation());
+                }
+            }
+        }
+
+        function handleRectEdit(changedInput, otherInput, originalArea) {
+            const changedValue = parseFloat(changedInput.value);
+            if (!changedValue || changedValue <= 0) return;
+            
+            const otherValue = Math.round(originalArea / changedValue);
+            otherInput.value = otherValue;
+            
+            const panel = changedInput.closest('.edit-panel');
+            const infoSpan = panel.querySelector('.result-text .highlight');
+            const newArea = changedValue * otherValue;
+            const diff = newArea - originalArea;
+            const diffPercent = ((diff / originalArea) * 100).toFixed(2);
+            
+            infoSpan.textContent = `${changedValue} × ${otherValue} (${diff >= 0 ? '+' : ''}${diffPercent}%)`;
+        }
+
+        function handleCircleEdit(diameterInput, panel) {
+            const diameter = parseFloat(diameterInput.value);
+            if (!diameter || diameter <= 0) return;
+            
+            const area = Math.PI * Math.pow(diameter / 2, 2);
+            const infoSpan = panel.querySelector('.result-text .highlight');
+            infoSpan.textContent = formatArea(area);
+        }
+
+        function openSettingsModal() {
+            updateSettingsDisplay();
+            document.getElementById('settingsModal').classList.add('show');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settingsModal').classList.remove('show');
+        }
+
+        init();
+    </script>
+</body>
+</html>

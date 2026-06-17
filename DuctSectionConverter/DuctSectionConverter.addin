@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Command">
+    <Name>DuctSectionConverter</Name>
+    <Assembly>E:\Claude Code Doc\Revit插件\风管截面转换\DuctSectionConverter\bin\Debug\net48\DuctSectionConverter_v1.0.dll</Assembly>
+    <ClientId>a1b2c3d4-e5f6-7890-abcd-ef1234567890</ClientId>
+    <FullClassName>DuctSectionConverter.DuctConvert</FullClassName>
+    <Description>风管等截面转换</Description>
+    <VendorId>Friday</VendorId>
+    <VendorDescription>Friday Suite</VendorDescription>
+  </AddIn>
+</RevitAddIns>

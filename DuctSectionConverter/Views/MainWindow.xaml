@@ -1,0 +1,110 @@
+<Window x:Class="DuctSectionConverter.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:DuctSectionConverter.Views"
+        Title="风管等截面转换" Height="500" Width="500"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResize"
+        MinHeight="400" MinWidth="420"
+        Topmost="True">
+    <Window.Resources>
+        <local:BoolToBrushConverter x:Key="BoolToBrushConverter"/>
+    </Window.Resources>
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Padding="10" Background="#F5F7FA"
+                CornerRadius="8" Margin="0,0,0,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock x:Name="CurrentSizeLabel" FontWeight="Bold"
+                               FontSize="14" Foreground="#333"/>
+                    <TextBlock x:Name="CurrentAreaLabel" FontSize="11"
+                               Foreground="#888" Margin="0,1,0,0"/>
+                </StackPanel>
+                <Button Grid.Column="1" Content="⚙" Width="28" Height="28"
+                        FontSize="14" ToolTip="设置常用尺寸"
+                        Click="Settings_Click"
+                        Background="Transparent" BorderBrush="#CCC"/>
+            </Grid>
+        </Border>
+
+        <!-- 二次编辑区（自由输入，突破标准尺寸限制） -->
+        <Border Grid.Row="1" Padding="10" Background="#FFF8E1"
+                CornerRadius="8" Margin="0,0,0,8">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Text="自由输入" FontSize="11"
+                           Foreground="#999" Margin="0,0,0,6"/>
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Grid.Column="0" x:Name="EditWidth" Width="80"
+                             TextChanged="EditWidth_TextChanged"
+                             FontSize="13" Padding="4" TextAlignment="Center"/>
+                    <TextBlock Grid.Column="1" Text=" × " FontSize="13"
+                               VerticalAlignment="Center"/>
+                    <TextBox Grid.Column="2" x:Name="EditHeight" Width="80"
+                             TextChanged="EditHeight_TextChanged"
+                             FontSize="13" Padding="4" TextAlignment="Center"/>
+                    <TextBlock Grid.Column="3" Text=" mm  " FontSize="11"
+                               VerticalAlignment="Center" Foreground="#999"/>
+                    <TextBlock Grid.Column="4" x:Name="EditResult"
+                               FontSize="11" VerticalAlignment="Center"
+                               Foreground="#666" MinWidth="100"/>
+                    <Button Grid.Column="5" Content="应用" Width="50" Height="26"
+                            Click="EditApply_Click" Margin="4,0,0,0"/>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- Results list -->
+        <ListView Grid.Row="2" x:Name="ResultsList"
+                  SelectionMode="Single"
+                  PreviewMouseLeftButtonDown="ResultsList_PreviewMouseLeftButtonDown">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="转换规格" Width="135"
+                        DisplayMemberBinding="{Binding SizeText}"/>
+                    <GridViewColumn Header="截面积" Width="110"
+                        DisplayMemberBinding="{Binding AreaText}"/>
+                    <GridViewColumn Header="面积变化" Width="75">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding DiffText}"
+                                           Foreground="{Binding IsPositive, Converter={StaticResource BoolToBrushConverter}}"
+                                           FontWeight="SemiBold"/>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn Header="操作" Width="65">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button Content="应用" Width="52" Height="24"
+                                        Click="Apply_Click"/>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                </GridView>
+            </ListView.View>
+        </ListView>
+    </Grid>
+</Window>

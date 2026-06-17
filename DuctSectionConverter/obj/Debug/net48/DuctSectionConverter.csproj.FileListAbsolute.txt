@@ -1,0 +1,17 @@
+E:\Claude Code Doc\Revit插件\风管截面转换\DuctSectionConverter\obj\Debug\net48\DuctSectionConverter.csproj.AssemblyReference.cache
+E:\Claude Code Doc\Revit插件\风管截面转换\DuctSectionConverter\obj\Debug\net48\Views\MainWindow.baml
+E:\Claude Code Doc\Revit插件\风管截面转换\DuctSectionConverter\obj\Debug\net48\Views\SettingsDialog.baml
+E:\Claude Code Doc\Revit插件\风管截面转换\DuctSectionConverter\obj\Debug\net48\Views\MainWindow.g.cs
+E:\Claude Code Doc\Revit插件\风管截面转换\DuctSectionConverter\obj\Debug\net48\Views\SettingsDialog.g.cs
+E:\Claude Code Doc\Revit插件\风管截面转换\DuctSectionConverter\obj\Debug\net48\DuctSectionConverter.GeneratedMSBuildEditorConfig.editorconfig
+E:\Claude Code Doc\Revit插件\风管截面转换\DuctSectionConverter\obj\Debug\net48\DuctSectionConverter.AssemblyInfoInputs.cache
+E:\Claude Code Doc\Revit插件\风管截面转换\DuctSectionConverter\obj\Debug\net48\DuctSectionConverter.AssemblyInfo.cs
+E:\Claude Code Doc\Revit插件\风管截面转换\DuctSectionConverter\obj\Debug\net48\DuctSectionConverter.csproj.CoreCompileInputs.cache
+E:\Claude Code Doc\Revit插件\风管截面转换\DuctSectionConverter\bin\Debug\net48\DuctSectionConverter_v1.0.dll
+E:\Claude Code Doc\Revit插件\风管截面转换\DuctSectionConverter\bin\Debug\net48\DuctSectionConverter_v1.0.pdb
+E:\Claude Code Doc\Revit插件\风管截面转换\DuctSectionConverter\obj\Debug\net48\DuctSectionConverter_v1.0_MarkupCompile.cache
+E:\Claude Code Doc\Revit插件\风管截面转换\DuctSectionConverter\obj\Debug\net48\DuctSectionConverter_v1.0.g.resources
+E:\Claude Code Doc\Revit插件\风管截面转换\DuctSectionConverter\obj\Debug\net48\DuctSectionConverter_v1.0.dll
+E:\Claude Code Doc\Revit插件\风管截面转换\DuctSectionConverter\obj\Debug\net48\DuctSectionConverter_v1.0.pdb
+E:\Claude Code Doc\Revit插件\风管截面转换\DuctSectionConverter\obj\Debug\net48\GeneratedInternalTypeHelper.g.cs
+E:\Claude Code Doc\Revit插件\风管截面转换\DuctSectionConverter\obj\Debug\net48\DuctSectionConverter_v1.0_MarkupCompile.lref
